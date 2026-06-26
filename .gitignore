@@ -1,6 +1,7 @@
 node_modules
 /build
 /.svelte-kit
+/.netlify
 /data
 *.db
 *.db-journal
