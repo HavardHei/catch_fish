@@ -1,0 +1,11 @@
+import { i as attr_class, m as escape_html, p as attr } from "../../../chunks/index-server.js";
+import { y as settings } from "../../../chunks/toast.svelte.js";
+import "../../../chunks/navigation.js";
+//#region src/routes/settings/+page.svelte
+function _page($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		$$renderer.push(`<main class="svelte-1i19ct2"><div class="panel card svelte-1i19ct2"><header class="svelte-1i19ct2"><button class="btn-ghost">← Back</button> <h1 class="svelte-1i19ct2">⚙️ Settings</h1> <span class="status muted svelte-1i19ct2">${escape_html("Saved")}</span></header> <ul class="options svelte-1i19ct2"><li class="svelte-1i19ct2"><div class="label svelte-1i19ct2"><strong>Sound</strong> <span class="muted svelte-1i19ct2">Play splashes and effects.</span></div> <label class="switch svelte-1i19ct2"><input type="checkbox"${attr("checked", settings.sound, true)} class="svelte-1i19ct2"/> <span class="track svelte-1i19ct2"></span></label></li> <li class="svelte-1i19ct2"><div class="label svelte-1i19ct2"><strong>Animations</strong> <span class="muted svelte-1i19ct2">Swimming fish, ripples and floating numbers.</span></div> <label class="switch svelte-1i19ct2"><input type="checkbox"${attr("checked", settings.animations, true)} class="svelte-1i19ct2"/> <span class="track svelte-1i19ct2"></span></label></li> <li class="svelte-1i19ct2"><div class="label svelte-1i19ct2"><strong>Autosave</strong> <span class="muted svelte-1i19ct2">Automatically save to your current slot.</span></div> <label class="switch svelte-1i19ct2"><input type="checkbox"${attr("checked", settings.autosave, true)} class="svelte-1i19ct2"/> <span class="track svelte-1i19ct2"></span></label></li> <li${attr_class("stacked svelte-1i19ct2", void 0, { "disabled": !settings.autosave })}><div class="label svelte-1i19ct2"><strong>Autosave interval</strong> <span class="muted svelte-1i19ct2">Every ${escape_html(settings.autosaveInterval)} seconds.</span></div> <input type="range" min="5" max="120" step="5"${attr("value", settings.autosaveInterval)}${attr("disabled", !settings.autosave, true)} class="svelte-1i19ct2"/></li></ul> <p class="note muted svelte-1i19ct2">Settings are stored server-side in SQLite and shared across saves.</p></div></main>`);
+	});
+}
+//#endregion
+export { _page as default };

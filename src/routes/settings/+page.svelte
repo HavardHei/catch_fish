@@ -82,7 +82,7 @@
 			</li>
 		</ul>
 
-		<p class="note muted">Settings are stored server-side in SQLite and shared across saves.</p>
+		<p class="note muted">Settings are saved in your browser and shared across saves.</p>
 	</div>
 </main>
 

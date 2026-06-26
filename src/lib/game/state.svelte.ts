@@ -33,7 +33,7 @@ export interface BucketEntry {
 	value: number;
 }
 
-/** Plain, serialisable snapshot persisted to SQLite. */
+/** Plain, serialisable snapshot persisted to the browser (localStorage). */
 export interface GameSnapshot {
 	/** Coins ($) — earned by selling fish, spent on gear and habitats. */
 	money: number;

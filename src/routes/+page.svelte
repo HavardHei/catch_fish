@@ -29,7 +29,7 @@
 		try {
 			slots = await fetchSlots();
 		} catch {
-			toasts.error('Could not reach the save server.');
+			toasts.error('Could not read your saves.');
 		} finally {
 			loaded = true;
 		}
@@ -91,7 +91,7 @@
 		{/if}
 	</div>
 
-	<footer class="muted">Built with Svelte · saves stored in SQLite</footer>
+	<footer class="muted">Built with Svelte · saves stored in your browser</footer>
 </main>
 
 {#if showLoad}

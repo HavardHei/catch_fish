@@ -48,7 +48,7 @@
 		try {
 			slots = await fetchSlots();
 		} catch {
-			toasts.error('Could not reach the save server.');
+			toasts.error('Could not read your saves.');
 		}
 		showSave = true;
 	}

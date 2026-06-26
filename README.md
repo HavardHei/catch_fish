@@ -2,8 +2,9 @@
 
 A Cookie-Clicker-style fishing game with a **16-bit retro** look. You fish a
 top-down water surface, landing Nordic fish from a quiet creek out to the North
-Atlantic. Built with **SvelteKit (Svelte 5)** and persisted to **SQLite** via
-Node's built-in `node:sqlite` module (no native build step).
+Atlantic. Built with **SvelteKit (Svelte 5)**; fully client-side, with saves and
+settings stored in the browser (`localStorage`). Deploys as a static/serverless
+site (Netlify).
 
 ## Features
 
@@ -43,9 +44,9 @@ Node's built-in `node:sqlite` module (no native build step).
   - it's **too heavy** for your rod and the line snaps, or
   - it simply wriggles off (base **catch chance**)
 - Upgrades:
-  - **Stronger Rod** — casts **further** _and_ lands **heavier** fish. As the rod
-    improves the view zooms out and distant fish come within reach, so there's
-    always a bigger one just past your range to chase.
+  - **Stronger Rod** — casts **further** (grows the half-circle reach) _and_ lands
+    **heavier** fish. Fish spawn all over the lake, so a bigger reach is always
+    pulling more of them within range.
   - **Fishing Lure** — _attracts_ fish: more bites, faster, more jumps, fewer
     empty casts, and a bias toward bigger fish
   - **Stronger Line** — raises catch chance toward 100% (eventually never fail)
@@ -63,25 +64,32 @@ pixel-art SVG sprites in [`src/lib/sprites`](src/lib/sprites/index.ts).
 
 ## Tech
 
-| Concern        | Choice                                                            |
-| -------------- | ----------------------------------------------------------------- |
-| Framework      | SvelteKit 2 + Svelte 5 runes, `@sveltejs/adapter-node`            |
-| Persistence    | `node:sqlite` (built into Node 22.5+/24) — file at `data/fishclicker.db` |
-| State          | Reactive runes stores in `src/lib/game/*.svelte.ts`               |
-| API            | `/api/saves`, `/api/saves/[slot]`, `/api/settings`                |
-
-> Requires Node 22.5+ (this repo was built/tested on Node 24). The DB path can be
-> overridden with the `FISHCLICKER_DB` environment variable.
+| Concern     | Choice                                                       |
+| ----------- | ------------------------------------------------------------ |
+| Framework   | SvelteKit 2 + Svelte 5 runes, `@sveltejs/adapter-netlify`    |
+| Persistence | `localStorage` (client-side) — 3 save slots + settings       |
+| State       | Reactive runes stores in `src/lib/game/*.svelte.ts`          |
 
 ## Commands
 
 ```sh
 npm install
 npm run dev      # dev server (http://localhost:5173)
-npm run build    # production build
-npm run start    # run the built node server (after build)
+npm run build    # production build (outputs to build/ + .netlify/)
 npm run check    # svelte-check / type-check
 ```
+
+## Deploying to Netlify
+
+The app is fully client-side, so there's no backend to run. With
+`@sveltejs/adapter-netlify` configured and `netlify.toml` in place, point Netlify
+at this repo and it auto-detects SvelteKit:
+
+- **Build command:** `npm run build`
+- **Publish directory:** `build`
+
+Saves live in each visitor's browser (`localStorage`), so they're per-device and
+not shared across browsers.
 
 ## Project layout
 
@@ -92,24 +100,25 @@ src/
       config.ts           # habitats + upgrade tuning
       state.svelte.ts     # reactive game store + GameSnapshot
       settings.svelte.ts  # reactive settings store
-      saves.ts            # save-slot types + browser API client (client-safe)
+      saves.ts            # localStorage persistence (save slots + settings)
       format.ts           # number/time formatting
       Scene.svelte        # top-down water: spawns rings + jumping fish, resolves catches
-      Shop.svelte         # pole / lure shop
+      Shop.svelte         # rod / line / lure / pole / float shop
+      Market.svelte       # sell your bucket of fish for coins
+      CatchReward.svelte  # "you caught a …" reward card
       HabitatPicker.svelte
       StatBar.svelte
-    server/
-      db.ts               # node:sqlite persistence (saves + settings)
+    sprites/index.ts      # hand-authored pixel-art SVG sprites
     ui/                   # Modal, Toaster, SaveSlots, toast store
   routes/
     +page.svelte          # start screen
     game/+page.svelte     # the game (ssr disabled)
     settings/+page.svelte
-    api/                  # +server.ts endpoints
 ```
 
 ## How saving works
 
-The game runs as a single client-side runes store. Saving sends a JSON snapshot to
-`PUT /api/saves/[slot]`, which upserts it into the SQLite `saves` table. Loading
-reads it back and hydrates the store. Settings live in a one-row `settings` table.
+The game is a single client-side runes store. Saving serialises a JSON snapshot
+into `localStorage` under three slots (plus a settings key); loading reads it back
+and hydrates the store. No server or database is involved — see
+[`src/lib/game/saves.ts`](src/lib/game/saves.ts).
